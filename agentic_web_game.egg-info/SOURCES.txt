@@ -1,0 +1,10 @@
+README.md
+pyproject.toml
+agentic_web_game.egg-info/PKG-INFO
+agentic_web_game.egg-info/SOURCES.txt
+agentic_web_game.egg-info/dependency_links.txt
+agentic_web_game.egg-info/requires.txt
+agentic_web_game.egg-info/top_level.txt
+app/__init__.py
+app/main.py
+tests/test_app.py

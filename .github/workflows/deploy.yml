@@ -1,0 +1,65 @@
+name: Deploy to Azure
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy-staging:
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy staging placeholder
+        run: |
+          az webapp show --name "${{ vars.AZURE_STAGING_WEBAPP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP }}" >/dev/null
+
+      - name: Deploy container
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_STAGING_WEBAPP }}
+          images: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      - name: Verify staging health
+        run: |
+          curl --fail --retry 10 --retry-delay 5 "${{ vars.AZURE_STAGING_URL }}/api/health"
+
+  deploy-production:
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login with OIDC
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy container
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_PRODUCTION_WEBAPP }}
+          images: ghcr.io/${{ github.repository }}:${{ github.sha }}
+
+      - name: Verify production health
+        run: |
+          curl --fail --retry 10 --retry-delay 5 "${{ vars.AZURE_PRODUCTION_URL }}/api/health"

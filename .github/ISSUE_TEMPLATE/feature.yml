@@ -1,0 +1,23 @@
+name: 功能需求
+ description: 提交一个由 Agent 实施的网页游戏功能
+ labels: [agent:build]
+ body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 功能目标
+      description: 用用户可理解的语言描述需要实现的功能
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收标准
+      description: 列出可测试的行为、边界和预期结果
+    validations:
+      required: true
+  - type: textarea
+    id: constraints
+    attributes:
+      label: 技术与安全约束
+      description: 包含性能、兼容性、数据、权限和禁止事项

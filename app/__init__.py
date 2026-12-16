@@ -1,0 +1,1 @@
+"""Agentic web game application."""
